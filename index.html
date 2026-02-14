@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Valentine Invitation</title>
+    <style>
+        :root {
+            --bg-dark: #0f0e17;
+            --card-dark: #1b1a23;
+            --premium-red: #ff2e63;
+            --text-white: #fffffe;
+        }
+        * { box-sizing: border-box; touch-action: manipulation; }
+        body {
+            margin: 0; display: flex; justify-content: center; align-items: center;
+            height: 100vh; background-color: var(--bg-dark); font-family: 'Poppins', sans-serif;
+            overflow: hidden; color: var(--text-white);
+        }
+        .particles { position: absolute; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+        .heart-particle { position: absolute; color: var(--premium-red); opacity: 0.3; animation: float 6s infinite linear; }
+        @keyframes float {
+            0% { transform: translateY(110vh); opacity: 0.8; }
+            100% { transform: translateY(-10vh); opacity: 0; }
+        }
+        .card {
+            background: var(--card-dark); padding: 40px 20px; border-radius: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6); text-align: center;
+            width: 90%; max-width: 380px; z-index: 10; border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        #gif { width: 160px; height: 160px; margin-bottom: 20px; border-radius: 20px; object-fit: cover; }
+        h1 { font-size: 19px; margin-bottom: 30px; line-height: 1.5; min-height: 60px; }
+        .btn-container { display: flex; justify-content: center; gap: 15px; min-height: 60px; position: relative; z-index: 20; }
+        button {
+            padding: 12px 25px; font-size: 15px; font-weight: bold; border: none; border-radius: 12px;
+            cursor: pointer; transition: all 0.2s ease-out;
+        }
+        .btn-yes { background: var(--premium-red); color: white; min-width: 110px; }
+        .btn-no { background: #2e2c39; color: #a7a9be; min-width: 110px; position: relative; }
+        .btn-back { background: #444; color: #fff; margin-top: 20px; display: none; width: 100%; }
+        .runaway { position: fixed !important; z-index: 1000 !important; }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    <div class="card">
+        <img id="gif" src="https://media.tenor.com/79S9yK-mO0AAAAAj/cute-cat.gif" alt="Gif">
+        <h1 id="question">I love you, do you love me? ❤️</h1>
+        <div class="btn-container" id="wrapper">
+            <button id="btnYes" class="btn-yes">YES</button>
+            <button id="btnNo" class="btn-no">NO</button>
+        </div>
+        <button id="btnBack" class="btn-back" onclick="location.reload()">COBA LAGI / BACK</button>
+    </div>
+
+    <script>
+        const btnYes = document.getElementById('btnYes');
+        const btnNo = document.getElementById('btnNo');
+        const btnBack = document.getElementById('btnBack');
+        const question = document.getElementById('question');
+        const gif = document.getElementById('gif');
+
+        let phase = 1; 
+        let isTrapEnabled = true;
+        let isNoDisabled = false;
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart-particle';
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            document.getElementById('particles').appendChild(heart);
+            setTimeout(() => heart.remove(), 6000);
+        }
+        setInterval(createHeart, 500);
+
+        btnYes.addEventListener('click', async () => {
+            if (isTrapEnabled && phase === 1) {
+                btnYes.style.transform = "translateX(80px)";
+                btnNo.style.transform = "translateX(-80px)";
+                await new Promise(r => setTimeout(r, 600));
+                phase = 2;
+                gif.src = "https://media.tenor.com/A66lW367p7sAAAAAj/puss-in-boots-sad-eyes.gif";
+                question.innerHTML = "Loh? Kok NO? 🥺 <br> Masih sayang aku kan?";
+                btnYes.style.transform = "none";
+                btnNo.style.transform = "none";
+                btnYes.innerText = "MASIH";
+                btnNo.innerText = "TIDAK";
+            } else if (phase === 2) {
+                phase = 3;
+                isTrapEnabled = false;
+                isNoDisabled = true;
+                gif.src = "https://media.tenor.com/79S9yK-mO0AAAAAj/cute-cat.gif";
+                question.innerText = "I love you, do you love me? ❤️";
+                btnYes.innerText = "YES";
+                btnNo.innerText = "NO";
+                btnNo.classList.remove('runaway');
+                btnNo.style.position = "relative";
+                btnNo.style.left = "0"; btnNo.style.top = "0";
+            } else {
+                gif.src = "https://media.tenor.com/vH_fQ15W_6EAAAAAj/milk-and-mocha-love.gif";
+                question.innerHTML = "I Knew It! <br> I love you too! 🥰❤️";
+                document.getElementById('wrapper').style.display = "none";
+                btnBack.style.display = "block";
+            }
+        });
+
+        const handleNo = () => {
+            if (isNoDisabled) return;
+            isTrapEnabled = false;
+            btnNo.classList.add('runaway');
+            const p = 30;
+            const maxX = window.innerWidth - btnNo.offsetWidth - p;
+            const maxY = window.innerHeight - btnNo.offsetHeight - p;
+            btnNo.style.left = Math.max(p, Math.floor(Math.random() * maxX)) + "px";
+            btnNo.style.top = Math.max(p, Math.floor(Math.random() * maxY)) + "px";
+        };
+
+        btnNo.addEventListener('mouseover', handleNo);
+        btnNo.addEventListener('touchstart', (e) => { if(!isNoDisabled) { e.preventDefault(); handleNo(); } });
+        btnNo.addEventListener('click', () => {
+            if (isNoDisabled) {
+                question.innerHTML = "Gak bisa lari lagi, <br> Pencet YES aja ya! 😜";
+                gif.src = "https://media.tenor.com/S6Lidm9n-mAAAAAj/cat-meme.gif";
+            } else { handleNo(); }
+        });
+    </script>
+</body>
+</html>
